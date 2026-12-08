@@ -1,0 +1,685 @@
+{
+ "created": "2026-12-08T19:25:07+0700",
+ "engine": "llama.cpp version: 1.1.1-dev (build 12977, commit 1579b0254) built with GNU 11.4.0 for Linux x86_64",
+ "machine": {
+  "os": "Linux 6.18.58.1-microsoft-standard-WSL2",
+  "arch": "x86_64",
+  "python": "3.12.16",
+  "chip": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+  "ram_gb": 8
+ },
+ "started": "2026-12-08T18:50:54+0700",
+ "gate_thresholds": {
+  "max_mean_kld": 0.05,
+  "min_same_top_pct": 90,
+  "max_vi_drop_pts": 5,
+  "why": "Giới hạn độ lệch phân phối và yêu cầu ít nhất 90% token dự đoán trùng BF16. Mức giảm 5 điểm phần trăm trên 30 tác vụ tiếng Việt cho phép mất tối đa một câu đúng so với Q8_0.",
+  "file_edited": "2026-12-08T18:27:40"
+ },
+ "kld_base": "Qwen3-0.6B-BF16.kld",
+ "base_model": "Qwen3-0.6B-BF16.gguf",
+ "rows": [
+  {
+   "model": "Qwen3-0.6B-Q4_K_M.gguf",
+   "size_gib": 0.3694605231285095,
+   "pp512_tok_s": 237.325129,
+   "pp512_std": 19.568032,
+   "tg128_tok_s": 51.666645,
+   "tg128_std": 4.611104,
+   "pp512_samples": [
+    211.584,
+    222.242,
+    243.612,
+    256.264,
+    252.924
+   ],
+   "tg128_samples": [
+    59.3587,
+    51.8895,
+    49.9625,
+    47.212,
+    49.9106
+   ],
+   "repeats": 5,
+   "bench_argv": [
+    "llama-bench",
+    "-m",
+    "models/Qwen3-0.6B-Q4_K_M.gguf",
+    "-p",
+    "512",
+    "-n",
+    "128",
+    "-r",
+    "5",
+    "-o",
+    "json"
+   ],
+   "bench_threads": 4,
+   "model_type": "qwen3 0.6B Q4_K - Medium",
+   "device": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+   "kld": {
+    "mean_kld": 0.059438,
+    "kld_99": 0.465914,
+    "same_top_pct": 85.098,
+    "ppl_q": 6.620175,
+    "ppl_base": 6.200416,
+    "ppl_ratio": 1.067698,
+    "ctx": 512,
+    "chunks": 8,
+    "log": "results/logs/kld-Qwen3-0.6B-Q4_K_M.log",
+    "argv": [
+     "llama-perplexity",
+     "-m",
+     "models/Qwen3-0.6B-Q4_K_M.gguf",
+     "--kl-divergence-base",
+     "results/Qwen3-0.6B-BF16.kld",
+     "--kl-divergence",
+     "-c",
+     "512",
+     "--chunks",
+     "8"
+    ]
+   },
+   "vi": {
+    "n": 30,
+    "correct": 16,
+    "score_pct": 53.333333333333336,
+    "items": [
+     {
+      "id": "vi00",
+      "kind": "weight_sum",
+      "ok": false,
+      "answer": "910",
+      "output": "364 + 368 + 178 = 1010 kg.",
+      "error": ""
+     },
+     {
+      "id": "vi01",
+      "kind": "plate",
+      "ok": true,
+      "answer": "51C-205.66",
+      "output": "LX13204592 - biển số 51C-205.66",
+      "error": ""
+     },
+     {
+      "id": "vi02",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Cần Thơ",
+      "output": "Cần Thơ",
+      "error": ""
+     },
+     {
+      "id": "vi03",
+      "kind": "cod_rule",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi04",
+      "kind": "status",
+      "ok": true,
+      "answer": "chờ lấy hàng",
+      "output": "chờ lấy hàng",
+      "error": ""
+     },
+     {
+      "id": "vi05",
+      "kind": "overload",
+      "ok": false,
+      "answer": "có",
+      "output": "Không.",
+      "error": ""
+     },
+     {
+      "id": "vi06",
+      "kind": "count",
+      "ok": true,
+      "answer": "6",
+      "output": "Số đơn chờ xe: 6",
+      "error": ""
+     },
+     {
+      "id": "vi07",
+      "kind": "phone3",
+      "ok": true,
+      "answer": "969",
+      "output": "3 chữ số cuối: 969",
+      "error": ""
+     },
+     {
+      "id": "vi08",
+      "kind": "time_add",
+      "ok": false,
+      "answer": "16:45",
+      "output": "15:15 + 90 phút = 21:00",
+      "error": ""
+     },
+     {
+      "id": "vi09",
+      "kind": "medical",
+      "ok": true,
+      "answer": "có",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi10",
+      "kind": "weight_sum",
+      "ok": true,
+      "answer": "1846",
+      "output": "736 + 365 + 745 = 1846 kg.",
+      "error": ""
+     },
+     {
+      "id": "vi11",
+      "kind": "plate",
+      "ok": false,
+      "answer": "36K-226.84",
+      "output": "LX71785344.",
+      "error": ""
+     },
+     {
+      "id": "vi12",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Hà Nội",
+      "output": "Hà Nội",
+      "error": ""
+     },
+     {
+      "id": "vi13",
+      "kind": "cod_rule",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi14",
+      "kind": "status",
+      "ok": true,
+      "answer": "đã giao",
+      "output": "đã giao",
+      "error": ""
+     },
+     {
+      "id": "vi15",
+      "kind": "overload",
+      "ok": false,
+      "answer": "không",
+      "output": "có.",
+      "error": ""
+     },
+     {
+      "id": "vi16",
+      "kind": "count",
+      "ok": true,
+      "answer": "5",
+      "output": "Số đơn chờ xe: 5",
+      "error": ""
+     },
+     {
+      "id": "vi17",
+      "kind": "phone3",
+      "ok": false,
+      "answer": "083",
+      "output": "3 chữ số cuối là 908.",
+      "error": ""
+     },
+     {
+      "id": "vi18",
+      "kind": "time_add",
+      "ok": true,
+      "answer": "14:45",
+      "output": "14:00 + 45 phút = 14:45.",
+      "error": ""
+     },
+     {
+      "id": "vi19",
+      "kind": "medical",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi20",
+      "kind": "weight_sum",
+      "ok": true,
+      "answer": "1674",
+      "output": "232 + 747 + 695 = 1674 kg.",
+      "error": ""
+     },
+     {
+      "id": "vi21",
+      "kind": "plate",
+      "ok": false,
+      "answer": "43H-423.61",
+      "output": "LX15546167.",
+      "error": ""
+     },
+     {
+      "id": "vi22",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Đà Nẵng",
+      "output": "Điểm đang nằm ở tỉnh/thành Đà Nẵng.",
+      "error": ""
+     },
+     {
+      "id": "vi23",
+      "kind": "cod_rule",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi24",
+      "kind": "status",
+      "ok": true,
+      "answer": "giao thất bại",
+      "output": "giao thất bại",
+      "error": ""
+     },
+     {
+      "id": "vi25",
+      "kind": "overload",
+      "ok": true,
+      "answer": "có",
+      "output": "Có.",
+      "error": ""
+     },
+     {
+      "id": "vi26",
+      "kind": "count",
+      "ok": false,
+      "answer": "4",
+      "output": "Số.",
+      "error": ""
+     },
+     {
+      "id": "vi27",
+      "kind": "phone3",
+      "ok": true,
+      "answer": "716",
+      "output": "3 chữ số cuối: 716",
+      "error": ""
+     },
+     {
+      "id": "vi28",
+      "kind": "time_add",
+      "ok": false,
+      "answer": "11:30",
+      "output": "10:00 + 90 phút = 19:30.",
+      "error": ""
+     },
+     {
+      "id": "vi29",
+      "kind": "medical",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     }
+    ],
+    "argv": [
+     "llama-server",
+     "-m",
+     "models/Qwen3-0.6B-Q4_K_M.gguf",
+     "-c",
+     "4096",
+     "-np",
+     "1",
+     "--port",
+     "8792",
+     "--host",
+     "127.0.0.1",
+     "--no-webui"
+    ]
+   },
+   "gate": {
+    "vi_drop_pts_vs_ref": 19.999999999999993,
+    "reference": "Qwen3-0.6B-Q8_0.gguf",
+    "door1_kld": false,
+    "door2_long_context": null,
+    "door3_vi_tasks": false,
+    "pass": false
+   }
+  },
+  {
+   "model": "Qwen3-0.6B-Q8_0.gguf",
+   "size_gib": 0.5955318808555603,
+   "pp512_tok_s": 187.927374,
+   "pp512_std": 15.954676,
+   "tg128_tok_s": 41.357538,
+   "tg128_std": 3.791315,
+   "pp512_samples": [
+    165.32,
+    201.92,
+    203.349,
+    189.541,
+    179.507
+   ],
+   "tg128_samples": [
+    46.7963,
+    40.3162,
+    41.8346,
+    36.207,
+    41.6337
+   ],
+   "repeats": 5,
+   "bench_argv": [
+    "llama-bench",
+    "-m",
+    "models/Qwen3-0.6B-Q8_0.gguf",
+    "-p",
+    "512",
+    "-n",
+    "128",
+    "-r",
+    "5",
+    "-o",
+    "json"
+   ],
+   "bench_threads": 4,
+   "model_type": "qwen3 0.6B Q8_0",
+   "device": "11th Gen Intel(R) Core(TM) i7-1165G7 @ 2.80GHz",
+   "kld": {
+    "mean_kld": 0.001392,
+    "kld_99": 0.012116,
+    "same_top_pct": 97.598,
+    "ppl_q": 6.204521,
+    "ppl_base": 6.200416,
+    "ppl_ratio": 1.000662,
+    "ctx": 512,
+    "chunks": 8,
+    "log": "results/logs/kld-Qwen3-0.6B-Q8_0.log",
+    "argv": [
+     "llama-perplexity",
+     "-m",
+     "models/Qwen3-0.6B-Q8_0.gguf",
+     "--kl-divergence-base",
+     "results/Qwen3-0.6B-BF16.kld",
+     "--kl-divergence",
+     "-c",
+     "512",
+     "--chunks",
+     "8"
+    ]
+   },
+   "vi": {
+    "n": 30,
+    "correct": 22,
+    "score_pct": 73.33333333333333,
+    "items": [
+     {
+      "id": "vi00",
+      "kind": "weight_sum",
+      "ok": true,
+      "answer": "910",
+      "output": "364 + 368 + 178 = 910 kg.",
+      "error": ""
+     },
+     {
+      "id": "vi01",
+      "kind": "plate",
+      "ok": true,
+      "answer": "51C-205.66",
+      "output": "Biển số: 51C-205.66",
+      "error": ""
+     },
+     {
+      "id": "vi02",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Cần Thơ",
+      "output": "Cần Thơ",
+      "error": ""
+     },
+     {
+      "id": "vi03",
+      "kind": "cod_rule",
+      "ok": true,
+      "answer": "không",
+      "output": "Không.",
+      "error": ""
+     },
+     {
+      "id": "vi04",
+      "kind": "status",
+      "ok": true,
+      "answer": "chờ lấy hàng",
+      "output": "chờ lấy hàng",
+      "error": ""
+     },
+     {
+      "id": "vi05",
+      "kind": "overload",
+      "ok": false,
+      "answer": "có",
+      "output": "Không.",
+      "error": ""
+     },
+     {
+      "id": "vi06",
+      "kind": "count",
+      "ok": true,
+      "answer": "6",
+      "output": "Số đơn chờ xe: 6",
+      "error": ""
+     },
+     {
+      "id": "vi07",
+      "kind": "phone3",
+      "ok": true,
+      "answer": "969",
+      "output": "3 chữ số cuối: 969",
+      "error": ""
+     },
+     {
+      "id": "vi08",
+      "kind": "time_add",
+      "ok": false,
+      "answer": "16:45",
+      "output": "15:15 + 90 phút = 16:05",
+      "error": ""
+     },
+     {
+      "id": "vi09",
+      "kind": "medical",
+      "ok": true,
+      "answer": "có",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi10",
+      "kind": "weight_sum",
+      "ok": true,
+      "answer": "1846",
+      "output": "Tổng khối lượng ba kiện là 736 + 365 + 745 = 1846 kg.",
+      "error": ""
+     },
+     {
+      "id": "vi11",
+      "kind": "plate",
+      "ok": true,
+      "answer": "36K-226.84",
+      "output": "biển số 36K-226.84",
+      "error": ""
+     },
+     {
+      "id": "vi12",
+      "kind": "depot_city",
+      "ok": true,
+      "answer": "Hà Nội",
+      "output": "Hà Nội",
+      "error": ""
+     },
+     {
+      "id": "vi13",
+      "kind": "cod_rule",
+      "ok": true,
+      "answer": "không",
+      "output": "Không.",
+      "error": ""
+     },
+     {
+      "id": "vi14",
+      "kind": "status",
+      "ok": true,
+      "answer": "đã giao",
+      "output": "đã giao",
+      "error": ""
+     },
+     {
+      "id": "vi15",
+      "kind": "overload",
+      "ok": true,
+      "answer": "không",
+      "output": "Không.",
+      "error": ""
+     },
+     {
+      "id": "vi16",
+      "kind": "count",
+      "ok": true,
+      "answer": "5",
+      "output": "Số đơn chờ xe: 5",
+      "error": ""
+     },
+     {
+      "id": "vi17",
+      "kind": "phone3",
+      "ok": false,
+      "answer": "083",
+      "output": "Ba số cuối điện thoại của khách là 9083.",
+      "error": ""
+     },
+     {
+      "id": "vi18",
+      "kind": "time_add",
+      "ok": true,
+      "answer": "14:45",
+      "output": "14:45",
+      "error": ""
+     },
+     {
+      "id": "vi19",
+      "kind": "medical",
+      "ok": false,
+      "answer": "không",
+      "output": "có",
+      "error": ""
+     },
+     {
+      "id": "vi20",
+      "kind": "weight_sum",
+      "ok": true,
+      "answer": "1674",
+      "output": "Tổng khối lượng ba kiện là 232 + 747 + 695 = 1674 kg.",
+      "error": ""
+     },
+     {
+      "id": "vi21",
+      "kind": "plate",
+      "ok": true,
+      "answer": "43H-423.61",
+      "output": "Biển số: 43H-423.61",
+      "error": ""
+     },
+     {
+      "id": "vi22",
+      "kind": "depot_city",
+      "ok": false,
+      "answer": "Đà Nẵng",
+      "output": "Đa Nẵng",
+      "error": ""
+     },
+     {
+      "id": "vi23",
+      "kind": "cod_rule",
+      "ok": true,
+      "answer": "không",
+      "output": "Không.",
+      "error": ""
+     },
+     {
+      "id": "vi24",
+      "kind": "status",
+      "ok": true,
+      "answer": "giao thất bại",
+      "output": "giao thất bại",
+      "error": ""
+     },
+     {
+      "id": "vi25",
+      "kind": "overload",
+      "ok": false,
+      "answer": "có",
+      "output": "Không.",
+      "error": ""
+     },
+     {
+      "id": "vi26",
+      "kind": "count",
+      "ok": true,
+      "answer": "4",
+      "output": "Số đơn chờ xe: 4",
+      "error": ""
+     },
+     {
+      "id": "vi27",
+      "kind": "phone3",
+      "ok": true,
+      "answer": "716",
+      "output": "3 chữ số cuối: 716",
+      "error": ""
+     },
+     {
+      "id": "vi28",
+      "kind": "time_add",
+      "ok": false,
+      "answer": "11:30",
+      "output": "10:00 + 90 phút = 19:00",
+      "error": ""
+     },
+     {
+      "id": "vi29",
+      "kind": "medical",
+      "ok": false,
+      "answer": "không",
+      "output": "Có.",
+      "error": ""
+     }
+    ],
+    "argv": [
+     "llama-server",
+     "-m",
+     "models/Qwen3-0.6B-Q8_0.gguf",
+     "-c",
+     "4096",
+     "-np",
+     "1",
+     "--port",
+     "8792",
+     "--host",
+     "127.0.0.1",
+     "--no-webui"
+    ]
+   },
+   "gate": {
+    "vi_drop_pts_vs_ref": 0.0,
+    "reference": "Qwen3-0.6B-Q8_0.gguf",
+    "door1_kld": true,
+    "door2_long_context": null,
+    "door3_vi_tasks": true,
+    "pass": true
+   }
+  }
+ ]
+}

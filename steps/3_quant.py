@@ -47,15 +47,17 @@ def read_gate() -> dict:
 
 
 def bench(model: str, repeats: int) -> dict:
-    out = subprocess.run([find("llama-bench"), "-m", model, "-p", "512", "-n", "128", "-r", str(repeats), "-o", "json"],
-                         capture_output=True, text=True, timeout=1800)
+    args = ["-m", model, "-p", "512", "-n", "128", "-r", str(repeats), "-o", "json"]
+    out = subprocess.run([find("llama-bench"), *args], capture_output=True, text=True, timeout=1800)
     if out.returncode != 0:
         raise SystemExit(f"llama-bench lỗi:\n{out.stderr[-1500:]}")
     rows = json.loads(out.stdout)
     pp = next(r for r in rows if r["n_prompt"] > 0)
     tg = next(r for r in rows if r["n_gen"] > 0)
     return {"pp512_tok_s": pp["avg_ts"], "pp512_std": pp["stddev_ts"], "tg128_tok_s": tg["avg_ts"], "tg128_std": tg["stddev_ts"],
-            "tg128_samples": tg["samples_ts"], "repeats": repeats, "model_type": tg.get("model_type"), "device": tg.get("gpu_info") or tg.get("cpu_info")}
+            "pp512_samples": pp["samples_ts"], "tg128_samples": tg["samples_ts"], "repeats": repeats,
+            "bench_argv": ["llama-bench", *args], "bench_threads": tg.get("n_threads"),
+            "model_type": tg.get("model_type"), "device": tg.get("gpu_info") or tg.get("cpu_info")}
 
 
 _NUM = r"([-\d.]+)"
@@ -66,34 +68,44 @@ def kld(model: str, base: str, ctx: int, chunks: int, log: Path) -> dict:
     out = subprocess.run(cmd, capture_output=True, text=True, timeout=3600)
     log.parent.mkdir(parents=True, exist_ok=True)
     log.write_text(out.stdout + out.stderr, encoding="utf-8")
+    if out.returncode != 0:
+        raise SystemExit(f"llama-perplexity lỗi (exit {out.returncode}). Xem {log}.")
     t = out.stdout + out.stderr
     grab = lambda pat: (lambda m: float(m.group(1)) if m else None)(re.search(pat, t))  # noqa: E731
     res = {"mean_kld": grab(r"Mean\s+KLD:\s*" + _NUM), "kld_99": grab(r"99\.0%\s+KLD:\s*" + _NUM),
            "same_top_pct": grab(r"Same top p:\s*" + _NUM), "ppl_q": grab(r"Mean PPL\(Q\)\s*:\s*" + _NUM),
            "ppl_base": grab(r"Mean PPL\(base\)\s*:\s*" + _NUM), "ppl_ratio": grab(r"Mean PPL\(Q\)/PPL\(base\)\s*:\s*" + _NUM),
-           "ctx": ctx, "chunks": chunks, "log": str(log.relative_to(ROOT))}
-    if res["mean_kld"] is None:
+           "ctx": ctx, "chunks": chunks, "log": str(log.relative_to(ROOT)),
+           "argv": [Path(cmd[0]).name, *cmd[1:]]}
+    if any(res[k] is None for k in ("mean_kld", "same_top_pct", "ppl_ratio")):
         raise SystemExit(f"Không đọc được KLD. Xem {log} (base logits phải tính với cùng -c và cùng file văn bản).")
     return res
 
 
 def make_base(base_model: str, ctx: int, chunks: int, out: Path) -> str:
     print(f"… tính base logits từ {Path(base_model).name} ({chunks} chunk × {ctx} token)")
-    subprocess.run([find("llama-perplexity"), "-m", base_model, "-f", str(DATA / "kld_text.txt"), "-c", str(ctx), "--chunks", str(chunks),
-                    "--kl-divergence-base", str(out)], capture_output=True, text=True, timeout=7200, check=True)
+    run = subprocess.run([find("llama-perplexity"), "-m", base_model, "-f", str(DATA / "kld_text.txt"),
+                          "-c", str(ctx), "--chunks", str(chunks), "--kl-divergence-base", str(out)],
+                         capture_output=True, text=True, timeout=7200)
+    log = ROOT / "results" / "logs" / f"kld-base-{Path(base_model).stem}.log"
+    log.parent.mkdir(parents=True, exist_ok=True)
+    log.write_text(run.stdout + run.stderr, encoding="utf-8")
+    if run.returncode != 0:
+        raise SystemExit(f"Không tạo được base logits (exit {run.returncode}). Xem {log}.")
     return str(out)
 
 
 def vi_score(model: str, port: int) -> dict:
     tasks = load_jsonl("vi_tasks.jsonl")
     rows = []
-    with llama_server(model, port, 4096, 1, log=ROOT / "results" / "logs" / f"vi-{Path(model).stem}.log") as (url, _):
+    with llama_server(model, port, 4096, 1, log=ROOT / "results" / "logs" / f"vi-{Path(model).stem}.log") as (url, argv):
         for t in tasks:
             r = complete_sync(url, {"prompt": gate_prompt(t), "n_predict": 32, "temperature": 0, "seed": 0})
             rows.append({"id": t["id"], "kind": t["kind"], "ok": bool(r.ok and gate_correct(t, r.text)), "answer": t["answer"],
-                         "output": r.text.strip()[:80], "error": r.error})
+                         "output": r.text.strip(), "error": r.error})
     n_ok = sum(x["ok"] for x in rows)
-    return {"n": len(rows), "correct": n_ok, "score_pct": 100 * n_ok / len(rows), "items": rows}
+    return {"n": len(rows), "correct": n_ok, "score_pct": 100 * n_ok / len(rows), "items": rows,
+            "argv": [Path(argv[0]).name, *argv[1:]]}
 
 
 def main():
@@ -108,6 +120,7 @@ def main():
     ap.add_argument("--port", type=int, default=8792)
     a = ap.parse_args()
     gate = read_gate()
+    started = time.strftime("%Y-%m-%dT%H:%M:%S%z")
     if not (a.kld_base or a.base_model):
         raise SystemExit("Cần --kld-base (GV cấp) hoặc --base-model (tự tính).")
     base = a.kld_base or make_base(a.base_model, a.ctx, a.chunks, ROOT / "results" / f"{Path(a.base_model).stem}.kld")
@@ -144,7 +157,9 @@ def main():
                   {"name": "điểm VN %", "vals": [r["vi"]["score_pct"] for r in rows]},
                   {"name": "same-top %", "vals": [r["kld"]["same_top_pct"] for r in rows]}],
                  title="Quant ladder: tốc độ decode, điểm tiếng Việt, tỉ lệ trùng token đầu", ylabel="")
-    save("quant.json", stamp(f"llama.cpp {version()}", gate_thresholds=gate, kld_base=Path(base).name, rows=rows))
+    save("quant.json", stamp(f"llama.cpp {version()}", started=started, gate_thresholds=gate,
+                             kld_base=Path(base).name, base_model=Path(a.base_model).name if a.base_model else None,
+                             rows=rows))
 
 
 if __name__ == "__main__":

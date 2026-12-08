@@ -35,7 +35,7 @@ def _fmt(v: float) -> str:
 
 def lines(path: str | Path, series: list[dict], title: str, xlabel: str, ylabel: str, hline: tuple[float, str] | None = None,
           marks: list[tuple[float, float, str]] | None = None, logx: bool = False, ymax: float | None = None,
-          w: int = 760, h: int = 400) -> Path:
+          w: int = 760, h: int = 400, xticks: list[float] | None = None) -> Path:
     """series: [{name, pts: [(x, y), ...], dash?}]  hline: (y, label)  marks: [(x, y, label)]"""
     L, R, T, B = 70, 170, 46, 52
     xs = [x for s in series for x, _ in s["pts"]] or [0, 1]
@@ -56,7 +56,7 @@ def lines(path: str | Path, series: list[dict], title: str, xlabel: str, ylabel:
     for t in yt:
         o.append(f"<line x1='{L}' x2='{w - R}' y1='{Y(t):.1f}' y2='{Y(t):.1f}' stroke='{LINE}'/>"
                  f"<text x='{L - 8}' y='{Y(t) + 4:.1f}' text-anchor='end' fill='{INK2}'>{_fmt(t)}</text>")
-    xt = sorted(set(xs)) if len(set(xs)) <= 12 else _nice(min(xs), max(xs), 8)
+    xt = xticks if xticks is not None else (sorted(set(xs)) if len(set(xs)) <= 12 else _nice(min(xs), max(xs), 8))
     for t in xt:
         o.append(f"<text x='{X(t):.1f}' y='{h - B + 18}' text-anchor='middle' fill='{INK2}'>{_fmt(t)}</text>")
     o.append(f"<text x='{(L + w - R) / 2}' y='{h - 12}' text-anchor='middle' fill='{INK2}'>{escape(xlabel)}</text>")
